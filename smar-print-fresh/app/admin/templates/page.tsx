@@ -1,0 +1,3 @@
+import Link from 'next/link';import {redirect} from 'next/navigation';import {isAdmin} from '@/lib/auth';import TemplateManager from '@/components/admin/TemplateManager';
+export const dynamic='force-dynamic';
+export default async function Templates(){if(!(await isAdmin()))redirect('/admin');return <main className="max-w-4xl mx-auto p-4 md:p-8"><Link href="/admin/dashboard" className="text-blue-700 text-sm">← Dashboard</Link><h1 className="text-3xl font-black mt-4 mb-2">Template Manager</h1><p className="text-sm text-slate-500 mb-6">Assignment ও Lab Report-এর A4 Word Template পরিচালনা করুন।</p><TemplateManager/></main>}

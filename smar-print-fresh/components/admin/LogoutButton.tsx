@@ -1,0 +1,2 @@
+"use client";
+export default function LogoutButton(){return <button className="btn btn-secondary" onClick={async()=>{await fetch("/api/admin/logout",{method:"POST"});location.href="/admin";}}>Logout</button>;}

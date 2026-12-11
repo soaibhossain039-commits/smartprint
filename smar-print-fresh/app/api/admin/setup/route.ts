@@ -1,0 +1,3 @@
+import { NextRequest,NextResponse } from "next/server";
+import { setupAdminPassword } from "@/lib/auth";
+export async function POST(req:NextRequest){try{const {setupSecret,password}=await req.json();await setupAdminPassword(String(password||""),String(setupSecret||""));return NextResponse.json({ok:true});}catch(e){return NextResponse.json({error:e instanceof Error?e.message:"Setup failed"},{status:400});}}

@@ -1,0 +1,5 @@
+import {NextRequest,NextResponse} from "next/server";
+import bcrypt from "bcryptjs";
+import {requireAdmin,loginAdmin} from "@/lib/auth";
+import {supabaseAdmin} from "@/lib/supabase";
+export async function POST(req:NextRequest){try{await requireAdmin();const {current,next}=await req.json();if(typeof next!=="string"||next.length<10)throw new Error("New password must be at least 10 characters.");const db=supabaseAdmin();const {data}=await db.from("admin_settings").select("password_hash").eq("id",1).single();if(!data?.password_hash||!(await bcrypt.compare(String(current||""),data.password_hash)))throw new Error("Current password is incorrect.");const hash=await bcrypt.hash(next,12);const {error}=await db.from("admin_settings").update({password_hash:hash,updated_at:new Date().toISOString()}).eq("id",1);if(error)throw error;return NextResponse.json({ok:true});}catch(e){return NextResponse.json({error:e instanceof Error?e.message:"Failed"},{status:401});}}
