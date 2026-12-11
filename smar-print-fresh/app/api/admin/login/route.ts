@@ -1,6 +1,2 @@
-import { NextRequest, NextResponse } from "next/server";
-import { loginAdmin } from "@/lib/auth";
-export async function POST(req:NextRequest){
-  try { const {password}=await req.json(); await loginAdmin(String(password||"")); return NextResponse.json({ok:true}); }
-  catch(e){ return NextResponse.json({error:e instanceof Error?e.message:"Login failed"},{status:401}); }
-}
+import {NextResponse} from "next/server";import {createHash,timingSafeEqual} from "crypto";import {cookieName,sessionValue} from "@/lib/session";
+export async function POST(req:Request){try{const {password}=await req.json();const expected=process.env.ADMIN_PASSWORD;if(!expected)return NextResponse.json({error:"ADMIN_PASSWORD সেট করা হয়নি। Vercel Environment Variables-এ যোগ করুন।"},{status:500});const a=createHash("sha256").update(String(password||"")).digest();const b=createHash("sha256").update(expected).digest();if(!timingSafeEqual(a,b))return NextResponse.json({error:"পাসওয়ার্ড সঠিক নয়।"},{status:401});const res=NextResponse.json({ok:true});res.cookies.set(cookieName,sessionValue(),{httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"lax",path:"/",maxAge:60*60*12});return res;}catch{return NextResponse.json({error:"Invalid request"},{status:400});}}

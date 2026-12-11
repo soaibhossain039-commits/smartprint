@@ -1,3 +1,2 @@
-import { NextResponse } from "next/server";
-import { logoutAdmin } from "@/lib/auth";
-export async function POST(){await logoutAdmin();return NextResponse.json({ok:true});}
+import {NextResponse} from "next/server";import {cookieName} from "@/lib/session";
+export async function POST(){const r=NextResponse.json({ok:true});r.cookies.set(cookieName,"",{httpOnly:true,path:"/",maxAge:0});return r;}
